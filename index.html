@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYNA Loyalty — Admin Panel</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════ */
+        :root {
+            --gold: #D4922A;
+            --gold-l: #F0B84A;
+            --gold-d: #8A5C10;
+            --gold-bg: rgba(212, 146, 42, 0.08);
+            --gold-border: rgba(212, 146, 42, 0.2);
+
+            --green: #2EAE72;
+            --green-bg: rgba(46, 174, 114, 0.1);
+            --red: #DC4E4E;
+            --red-bg: rgba(220, 78, 78, 0.1);
+            --blue: #3B82E0;
+            --blue-bg: rgba(59, 130, 224, 0.1);
+            --orange: #E07830;
+            --orange-bg: rgba(224, 120, 48, 0.1);
+            --purple: #8B5CF6;
+            --purple-bg: rgba(139, 92, 246, 0.1);
+
+            /* DARK */
+            --d-bg: #080A10;
+            --d-sb: #0C0E16;
+            --d-bg2: #10131E;
+            --d-bg3: #161A28;
+            --d-bg4: #1E2234;
+            --d-text: #E8E4DC;
+            --d-dim: #4A506A;
+            --d-dim2: #7A80A0;
+            --d-border: rgba(255, 255, 255, 0.06);
+
+            /* LIGHT */
+            --l-bg: #F4F1EC;
+            --l-sb: #FFFFFF;
+            --l-bg2: #FFFFFF;
+            --l-bg3: #F8F5F0;
+            --l-bg4: #EDE8E0;
+            --l-text: #18160E;
+            --l-dim: #9A9080;
+            --l-dim2: #6A6050;
+            --l-border: rgba(0, 0, 0, 0.07);
+
+            --sidebar-w: 230px;
+            --topbar-h: 56px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* ═══════════════════════════════════════════
+   THEME SWITCHING
+═══════════════════════════════════════════ */
+        body.dark {
+            background: var(--d-bg);
+            color: var(--d-text);
+        }
+
+        body.light {
+            background: var(--l-bg);
+            color: var(--l-text);
+        }
+
+        /* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid;
+            overflow: hidden;
+            transition: width 0.3s;
+            position: relative;
+            z-index: 10;
+        }
+
+        .dark .sidebar {
+            background: var(--d-sb);
+            border-color: var(--d-border);
+        }
+
+        .light .sidebar {
+            background: var(--l-sb);
+            border-color: var(--l-border);
+        }
+
+        /* Logo */
+        .sb-logo {
+            padding: 18px 20px 16px;
+            border-bottom: 1px solid;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .dark .sb-logo {
+            border-color: var(--d-border);
+        }
+
+        .light .sb-logo {
+            border-color: var(--l-border);
+        }
+
+        .sb-logo-text {
+            font-family: 'Fraunces', serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .sb-logo-sub {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .dark .sb-logo-sub {
+            color: var(--d-dim2);
+        }
+
+        .light .sb-logo-sub {
+            color: var(--l-dim);
+        }
+
+        /* Role badge */
+        .sb-role {
+            margin: 12px 14px;
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .dark .sb-role {
+            background: var(--d-bg3);
+        }
+
+        .light .sb-role {
+            background: var(--l-bg3);
+            border: 1px solid var(--l-border);
+        }
+
+        .role-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--gold-l), var(--gold-d));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0A0800;
+            flex-shrink: 0;
+            font-family: 'Fraunces', serif;
+        }
+
+        .role-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .role-name {
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dark .role-name {
+            color: var(--d-text);
+        }
+
+        .light .role-name {
+            color: var(--l-text);
+        }
+
+        .role-dept {
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .dark .role-dept {
+            color: var(--d-dim2);
+        }
+
+        .light .role-dept {
+            color: var(--l-dim);
+        }
+
+        /* Section labels */
+        .sb-section-lbl {
+            padding: 14px 20px 6px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .dark .sb-section-lbl {
+            color: var(--d-dim);
+        }
+
+        .light .sb-section-lbl {
+            color: var(--l-dim);
+        }
+
+        /* Nav items */
+        .sb-nav {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding-bottom: 12px;
+        }
+
+        .sb-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sb-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px;
+            margin: 2px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+
+        .dark .sb-item {
+            color: var(--d-dim2);
+        }
+
+        .light .sb-item {
+            color: var(--l-dim2);
+        }
+
+        .dark .sb-item:hover {
+            background: var(--d-bg3);
+            color: var(--d-text);
+        }
+
+        .light .sb-item:hover {
+            background: var(--l-bg3);
+            color: var(--l-text);
+        }
+
+        .sb-item.active {
+            background: var(--gold-bg) !important;
+            border-color: var(--gold-border) !important;
+            color: var(--gold) !important;
+        }
+
+        .sb-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sb-label {
+            font-size: 12px;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .sb-badge {
+            background: var(--red);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .sb-tag {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .sb-tag.hr {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+
+        .sb-tag.comm {
+            background: var(--gold-bg);
+            color: var(--gold);
+        }
+
+        /* Sidebar footer */
+        .sb-footer {
+            padding: 12px 10px;
+            border-top: 1px solid;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .dark .sb-footer {
+            border-color: var(--d-border);
+        }
+
+        .light .sb-footer {
+            border-color: var(--l-border);
+        }
+
+        /* ═══════════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════════ */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            border-bottom: 1px solid;
+            flex-shrink: 0;
+        }
+
+        .dark .topbar {
+            background: var(--d-bg);
+            border-color: var(--d-border);
+        }
+
+        .light .topbar {
+            background: var(--l-sb);
+            border-color: var(--l-border);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title {
+            font-family: 'Fraunces', serif;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .dark .page-title {
+            color: var(--d-text);
+        }
+
+        .light .page-title {
+            color: var(--l-text);
+        }
+
+        .page-sub {
+            font-size: 11px;
+        }
+
+        .dark .page-sub {
+            color: var(--d-dim2);
+        }
+
+        .light .page-sub {
+            color: var(--l-dim);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            display: flex;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid;
+        }
+
+        .dark .theme-toggle {
+            border-color: var(--d-border);
+            background: var(--d-bg2);
+        }
+
+        .light .theme-toggle {
+            border-color: var(--l-border);
+            background: var(--l-bg3);
+        }
+
+        .tt-btn {
+            padding: 5px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            transition: all 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .dark .tt-btn {
+            color: var(--d-dim2);
+        }
+
+        .dark .tt-btn.active {
+            background: var(--d-bg4);
+            color: var(--gold);
+        }
+
+        .light .tt-btn {
+            color: var(--l-dim);
+        }
+
+        .light .tt-btn.active {
+            background: var(--l-bg4);
+            color: var(--gold-d);
+        }
+
+        .tb-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid;
+            transition: all 0.15s;
+        }
+
+        .dark .tb-icon-btn {
+            background: var(--d-bg2);
+            border-color: var(--d-border);
+            color: var(--d-dim2);
+        }
+
+        .dark .tb-icon-btn:hover {
+            background: var(--d-bg3);
+            color: var(--d-text);
+        }
+
+        .light .tb-icon-btn {
+            background: var(--l-bg3);
+            border-color: var(--l-border);
+            color: var(--l-dim);
+        }
+
+        .light .tb-icon-btn:hover {
+            background: var(--l-bg4);
+            color: var(--l-text);
+        }
+
+        .tb-notif-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--red);
+        }
+
+        /* Content area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px;
+            scrollbar-width: thin;
+        }
+
+        .dark .content {
+            scrollbar-color: var(--d-bg4) transparent;
+        }
+
+        .light .content {
+            scrollbar-color: var(--l-bg4) transparent;
+        }
+
+        /* Page panels */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ═══════════════════════════════════════════
+   COMMON COMPONENTS
+═══════════════════════════════════════════ */
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .dark .stat-card {
+            background: var(--d-bg2);
+            border-color: var(--d-border);
+        }
+
+        .light .stat-card {
+            background: var(--l-sb);
+            border-color: var(--l-border);
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .stat-val {
+            font-family: 'Fraunces', serif;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .dark .stat-lbl {
+            color: var(--d-dim2);
+        }
+
+        .light .stat-lbl {
+            color: var(--l-dim2);
+        }
+
+        .stat-change {
+            font-size: 11px;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .stat-change.up {
+            color: var(--green);
+        }
+
+        .stat-change.down {
+            color: var(--red);
+        }
+
+        .stat-accent {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            border-radius: 0 14px 14px 0;
+        }
+
+        /* Card */
+        .card {
+            border-radius: 14px;
+            border: 1px solid;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .dark .card {
+            background: var(--d-bg2);
+            border-color: var(--d-border);
+        }
+
+        .light .card {
+            background: var(--l-sb);
+            border-color: var(--l-border);
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .dark .card-header {
+            border-color: var(--d-border);
+        }
+
+        .light .card-header {
+            border-color: var(--l-border);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .dark .card-title {
+            color: var(--d-text);
+        }
+
+        .light .card-title {
+            color: var(--l-text);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-body-np {
+            padding: 0;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 16px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: 1px solid;
+            white-space: nowrap;
+        }
+
+        .dark th {
+            color: var(--d-dim2);
+            border-color: var(--d-border);
+            background: var(--d-bg3);
+        }
+
+        .light th {
+            color: var(--l-dim2);
+            border-color: var(--l-border);
+            background: var(--l-bg3);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid;
+            vertical-align: middle;
+        }
+
+        .dark td {
+            border-color: var(--d-border);
+            color: var(--d-text);
+        }
+
+        .light td {
+            border-color: var(--l-border);
+            color: var(--l-text);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dark tbody tr:hover td {
+            background: var(--d-bg3);
+        }
+
+        .light tbody tr:hover td {
+            background: var(--l-bg3);
+        }
+
+        /* Chip / Badge */
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .chip-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .chip.green {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .chip.red {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .chip.gold {
+            background: var(--gold-bg);
+            color: var(--gold);
+        }
+
+        .chip.blue {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+
+        .chip.purple {
+            background: var(--purple-bg);
+            color: var(--purple);
+        }
+
+        .chip.orange {
+            background: var(--orange-bg);
+            color: var(--orange);
+        }
+
+        .chip.gray {
+            background: rgba(100, 110, 140, 0.1);
+            color: #7A80A0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid;
+            transition: all 0.15s;
+            font-family: 'Outfit', sans-serif;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #0A0800;
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-l);
+            border-color: var(--gold-l);
+        }
+
+        .btn-ghost {
+            background: transparent;
+        }
+
+        .dark .btn-ghost {
+            border-color: var(--d-border);
+            color: var(--d-dim2);
+        }
+
+        .dark .btn-ghost:hover {
+            background: var(--d-bg3);
+            color: var(--d-text);
+            border-color: var(--d-bg4);
+        }
+
+        .light .btn-ghost {
+            border-color: var(--l-border);
+            color: var(--l-dim2);
+        }
+
+        .light .btn-ghost:hover {
+            background: var(--l-bg3);
+            color: var(--l-text);
+        }
+
+        .btn-danger {
+            background: var(--red-bg);
+            border-color: rgba(220, 78, 78, 0.2);
+            color: var(--red);
+        }
+
+        .btn-danger:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--green-bg);
+            border-color: rgba(46, 174, 114, 0.2);
+            color: var(--green);
+        }
+
+        .btn-success:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 11px;
+            border-radius: 6px;
+        }
+
+        /* Input */
+        .inp {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            border: 1.5px solid;
+            transition: border-color 0.2s;
+        }
+
+        .dark .inp {
+            background: var(--d-bg3);
+            border-color: var(--d-border);
+            color: var(--d-text);
+        }
+
+        .dark .inp:focus {
+            border-color: var(--gold-border);
+        }
+
+        .dark .inp::placeholder {
+            color: var(--d-dim);
+        }
+
+        .light .inp {
+            background: var(--l-bg3);
+            border-color: var(--l-border);
+            color: var(--l-text);
+        }
+
+        .light .inp:focus {
+            border-color: rgba(212, 146, 42, 0.3);
+        }
+
+        .light .inp::placeholder {
+            color: var(--l-dim);
+        }
+
+        .inp-wrap {
+            position: relative;
+        }
+
+        .inp-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+        }
+
+        .dark .inp-icon {
+            color: var(--d-dim);
+        }
+
+        .light .inp-icon {
+            color: var(--l-dim);
+        }
+
+        .inp-with-icon {
+            padding-left: 38px;
+        }
+
+        /* Form group */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .dark .form-label {
+            color: var(--d-dim2);
+        }
+
+        .light .form-label {
+            color: var(--l-dim2);
+        }
+
+        .select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            border: 1.5px solid;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .dark .select {
+            background-color: var(--d-bg3);
+            border-color: var(--d-border);
+            color: var(--d-text);
+        }
+
+        .light .select {
+            background-color: var(--l-bg3);
+            border-color: var(--l-border);
+            color: var(--l-text);
+        }
+
+        /* Textarea */
+        .textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            border: 1.5px solid;
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .dark .textarea {
+            background: var(--d-bg3);
+            border-color: var(--d-border);
+            color: var(--d-text);
+        }
+
+        .dark .textarea:focus {
+            border-color: var(--gold-border);
+        }
+
+        .light .textarea {
+            background: var(--l-bg3);
+            border-color: var(--l-border);
+            color: var(--l-text);
+        }
+
+        .light .textarea:focus {
+            border-color: rgba(212, 146, 42, 0.3);
+        }
+
+        /* Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Mono */
+        .mono {
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* Search + filter row */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Avatar */
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--gold-l), var(--gold-d));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fraunces', serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0A0800;
+            flex-shrink: 0;
+        }
+
+        /* User row */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-cell-info .name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-cell-info .sub {
+            font-size: 11px;
+        }
+
+        .dark .user-cell-info .sub {
+            color: var(--d-dim2);
+        }
+
+        .light .user-cell-info .sub {
+            color: var(--l-dim2);
+        }
+
+        /* Action buttons row */
+        .actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            margin: 16px 0;
+        }
+
+        .dark .divider {
+            background: var(--d-border);
+        }
+
+        .light .divider {
+            background: var(--l-border);
+        }
+
+        /* Mini chart bars */
+        .mini-bars {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 32px;
+        }
+
+        .mini-bar {
+            width: 6px;
+            border-radius: 2px 2px 0 0;
+            background: var(--gold-bg);
+        }
+
+        .mini-bar.hi {
+            background: var(--gold);
+        }
+
+        /* Progress bar */
+        .progress-wrap {
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .dark .progress-wrap {
+            background: var(--d-bg4);
+        }
+
+        .light .progress-wrap {
+            background: var(--l-bg4);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--gold);
+            transition: width 0.3s;
+        }
+
+        .progress-fill.green {
+            background: var(--green);
+        }
+
+        .progress-fill.blue {
+            background: var(--blue);
+        }
+
+        /* Tag input */
+        .tag-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .dark .tag {
+            background: var(--d-bg4);
+            color: var(--d-text);
+        }
+
+        .light .tag {
+            background: var(--l-bg4);
+            color: var(--l-text);
+        }
+
+        /* Notification preview card */
+        .notif-preview {
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid;
+        }
+
+        .dark .notif-preview {
+            background: var(--d-bg3);
+            border-color: var(--d-border);
+        }
+
+        .light .notif-preview {
+            background: var(--l-bg3);
+            border-color: var(--l-border);
+        }
+
+        /* Chart area fake */
+        .chart-area {
+            height: 160px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 0 4px;
+        }
+
+        .chart-bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chart-bar {
+            width: 100%;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .dark .chart-bar {
+            background: var(--d-bg4);
+        }
+
+        .light .chart-bar {
+            background: var(--l-bg4);
+        }
+
+        .chart-bar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gold);
+            opacity: 0.7;
+        }
+
+        .chart-bar.hi::after {
+            opacity: 1;
+        }
+
+        .chart-bar.green::after {
+            background: var(--green);
+            opacity: 0.7;
+        }
+
+        .chart-bar.green.hi::after {
+            opacity: 1;
+        }
+
+        .chart-bar-lbl {
+            font-size: 10px;
+        }
+
+        .dark .chart-bar-lbl {
+            color: var(--d-dim2);
+        }
+
+        .light .chart-bar-lbl {
+            color: var(--l-dim2);
+        }
+
+        /* Chart grid lines */
+        .chart-wrap {
+            position: relative;
+        }
+
+        .chart-grid {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 160px;
+            pointer-events: none;
+        }
+
+        .chart-line {
+            width: 100%;
+            border-top: 1px dashed;
+            display: flex;
+            align-items: center;
+        }
+
+        .dark .chart-line {
+            border-color: var(--d-border);
+        }
+
+        .light .chart-line {
+            border-color: var(--l-border);
+        }
+
+        .chart-line-val {
+            font-size: 9px;
+            padding-right: 8px;
+            width: 30px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .dark .chart-line-val {
+            color: var(--d-dim);
+        }
+
+        .light .chart-line-val {
+            color: var(--l-dim);
+        }
+
+        /* Activity log item */
+        .log-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .dark .log-item {
+            border-color: var(--d-border);
+        }
+
+        .light .log-item {
+            border-color: var(--l-border);
+        }
+
+        .log-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .log-dot.green {
+            background: var(--green);
+        }
+
+        .log-dot.gold {
+            background: var(--gold);
+        }
+
+        .log-dot.red {
+            background: var(--red);
+        }
+
+        .log-dot.blue {
+            background: var(--blue);
+        }
+
+        .log-text {
+            flex: 1;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .dark .log-text {
+            color: var(--d-text);
+        }
+
+        .light .log-text {
+            color: var(--l-text);
+        }
+
+        .log-time {
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .dark .log-time {
+            color: var(--d-dim2);
+        }
+
+        .light .log-time {
+            color: var(--l-dim);
+        }
+
+        /* Toggle switch */
+        .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle {
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle.on {
+            background: var(--green);
+        }
+
+        .dark .toggle.off {
+            background: var(--d-bg4);
+        }
+
+        .light .toggle.off {
+            background: var(--l-bg4);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: white;
+            top: 3px;
+            transition: left 0.2s;
+        }
+
+        .toggle.on::after {
+            left: 19px;
+        }
+
+        .toggle.off::after {
+            left: 3px;
+        }
+
+        .toggle-label {
+            font-size: 12px;
+        }
+
+        .dark .toggle-label {
+            color: var(--d-text);
+        }
+
+        .light .toggle-label {
+            color: var(--l-text);
+        }
+
+        .toggle-sub {
+            font-size: 11px;
+        }
+
+        .dark .toggle-sub {
+            color: var(--d-dim2);
+        }
+
+        .light .toggle-sub {
+            color: var(--l-dim2);
+        }
+
+        /* Setting row */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid;
+        }
+
+        .dark .setting-row {
+            border-color: var(--d-border);
+        }
+
+        .light .setting-row {
+            border-color: var(--l-border);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-state .icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state .text {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .dark .empty-state .text {
+            color: var(--d-dim2);
+        }
+
+        .light .empty-state .text {
+            color: var(--l-dim2);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 56px;
+            }
+
+            .sb-label,
+            .sb-section-lbl,
+            .sb-role,
+            .sb-logo-sub,
+            .sb-badge,
+            .sb-tag {
+                display: none;
+            }
+
+            .sb-logo-text {
+                font-size: 14px;
+                letter-spacing: 1px;
+            }
+
+            .sb-item {
+                justify-content: center;
+                padding: 10px 0;
+                margin: 2px 8px;
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dark">
+
+    <!-- ════════════════ SIDEBAR ════════════════ -->
+    <aside class="sidebar">
+        <div class="sb-logo">
+            <div>
+                <div class="sb-logo-text">AYNA</div>
+                <div class="sb-logo-sub">Admin Panel</div>
+            </div>
+        </div>
+
+        <div class="sb-role">
+            <div class="role-avatar">L</div>
+            <div class="role-info">
+                <div class="role-name">Leyla Əliyeva</div>
+                <div class="role-dept">HR + Comm. Dept</div>
+            </div>
+        </div>
+
+        <div class="sb-nav">
+            <div class="sb-section-lbl">Ümumi</div>
+            <div class="sb-item active" onclick="goPage('dashboard', this)">
+                <span class="sb-icon"><i class="ph-fill ph-chart-bar"></i></span>
+                <span class="sb-label">Dashboard</span>
+            </div>
+
+            <div class="sb-section-lbl">HR Departament</div>
+            <div class="sb-item" onclick="goPage('users', this)">
+                <span class="sb-icon"><i class="ph-fill ph-users"></i></span>
+                <span class="sb-label">İstifadəçilər</span>
+                <span class="sb-badge">4</span>
+                <span class="sb-tag hr">HR</span>
+            </div>
+
+            <div class="sb-section-lbl">Communication</div>
+            <div class="sb-item" onclick="goPage('partners', this)">
+                <span class="sb-icon"><i class="ph-fill ph-storefront"></i></span>
+                <span class="sb-label">Partnyorlar</span>
+                <span class="sb-tag comm">COMM</span>
+            </div>
+            <div class="sb-item" onclick="goPage('discounts', this)">
+                <span class="sb-icon"><i class="ph-fill ph-gift"></i></span>
+                <span class="sb-label">Endirim Kodları</span>
+                <span class="sb-tag comm">COMM</span>
+            </div>
+            <div class="sb-item" onclick="goPage('notifications', this)">
+                <span class="sb-icon"><i class="ph-fill ph-megaphone"></i></span>
+                <span class="sb-label">Xəbər / Bildiriş</span>
+                <span class="sb-tag comm">COMM</span>
+            </div>
+
+            <div class="sb-section-lbl">Analitika</div>
+            <div class="sb-item" onclick="goPage('reports', this)">
+                <span class="sb-icon"><i class="ph-bold ph-trend-up"></i></span>
+                <span class="sb-label">Hesabatlar</span>
+            </div>
+
+            <div class="sb-section-lbl">Sistem</div>
+            <div class="sb-item" onclick="goPage('settings', this)">
+                <span class="sb-icon"><i class="ph-fill ph-gear"></i></span>
+                <span class="sb-label">Ayarlar</span>
+            </div>
+        </div>
+
+        <div class="sb-footer">
+            <div class="sb-item" style="color:var(--red-bg)">
+                <span class="sb-icon"><i class="ph-fill ph-sign-out"></i></span>
+                <span class="sb-label" style="color:var(--red)">Çıxış</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ════════════════ MAIN ════════════════ -->
+    <div class="main">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <div>
+                    <div class="page-title" id="page-title">Dashboard</div>
+                    <div class="page-sub" id="page-sub">AYNA Loyalty sisteminin ümumi görünüşü</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="theme-toggle">
+                    <button class="tt-btn active" onclick="setTheme('dark',this)"><i class="ph-fill ph-moon"></i> Dark</button>
+                    <button class="tt-btn" onclick="setTheme('light',this)"><i class="ph-fill ph-sun"></i> Light</button>
+                </div>
+                <div class="tb-icon-btn"><i class="ph-fill ph-bell"></i><div class="tb-notif-dot"></div>
+                </div>
+                <div class="tb-icon-btn"><i class="ph-fill ph-question"></i></div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+
+            <!-- ═══ PAGE: DASHBOARD ═══ -->
+            <div class="page active" id="page-dashboard">
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-accent" style="background:var(--green)"></div>
+                        <span class="stat-icon"><i class="ph-fill ph-users"></i></span>
+                        <div class="stat-val" style="color:var(--green)">1,284</div>
+                        <div class="stat-lbl">Aktiv İstifadəçi</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +38 bu ay</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-accent" style="background:var(--gold)"></div>
+                        <span class="stat-icon"><i class="ph-fill ph-storefront"></i></span>
+                        <div class="stat-val" style="color:var(--gold)">14</div>
+                        <div class="stat-lbl">Aktiv Partnyor</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +2 bu ay</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-accent" style="background:var(--blue)"></div>
+                        <span class="stat-icon"><i class="ph-bold ph-coins"></i></span>
+                        <div class="stat-val" style="color:var(--blue)">8,420</div>
+                        <div class="stat-lbl">Bu Ay Endirim (AZN)</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +12%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-accent" style="background:var(--orange)"></div>
+                        <span class="stat-icon"><i class="ph-fill ph-hourglass-high"></i></span>
+                        <div class="stat-val" style="color:var(--orange)">4</div>
+                        <div class="stat-lbl">Gözləyən Müraciət</div>
+                        <div class="stat-change down"><i class="ph-bold ph-arrow-up"></i> HR tərəfindən</div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Aylıq Endirim Trendi (AZN)</div>
+                            <div class="chip gold">2026</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap">
+                                <div class="chart-area">
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar" style="height:70px"></div>
+                                        <div class="chart-bar-lbl">Okt</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar" style="height:90px"></div>
+                                        <div class="chart-bar-lbl">Noy</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar" style="height:60px"></div>
+                                        <div class="chart-bar-lbl">Dek</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar" style="height:110px"></div>
+                                        <div class="chart-bar-lbl">Yan</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar" style="height:130px"></div>
+                                        <div class="chart-bar-lbl">Fev</div>
+                                    </div>
+                                    <div class="chart-bar hi" style="height:160px;flex:1;border-radius:5px 5px 0 0">
+                                        <div class="chart-bar-lbl"
+                                            style="margin-top:6px;font-size:10px;color:var(--gold)">Mar</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Top Partnyorlar</div>
+                            <div class="chip blue">Bu ay</div>
+                        </div>
+                        <div class="card-body-np">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Partnyor</th>
+                                        <th>İstifadə</th>
+                                        <th>Endirim</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span
+                                                style="color:var(--gold);font-weight:700;font-family:'Fraunces',serif">1</span>
+                                        </td>
+                                        <td><i class="ph-fill ph-pizza"></i> Firuze Restoran</td>
+                                        <td>342</td>
+                                        <td><span style="color:var(--green)" class="mono">1,840 AZN</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span
+                                                style="color:var(--d-dim2);font-weight:700;font-family:'Fraunces',serif">2</span>
+                                        </td>
+                                        <td><i class="ph-fill ph-shopping-cart"></i> Bravo Market</td>
+                                        <td>289</td>
+                                        <td><span style="color:var(--green)" class="mono">1,420 AZN</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span
+                                                style="color:var(--orange);font-weight:700;font-family:'Fraunces',serif">3</span>
+                                        </td>
+                                        <td><i class="ph-fill ph-coffee"></i> Coffee Time</td>
+                                        <td>214</td>
+                                        <td><span style="color:var(--green)" class="mono">980 AZN</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td><i class="ph-fill ph-bowl-food"></i> Tokyo Sushi</td>
+                                        <td>178</td>
+                                        <td><span style="color:var(--green)" class="mono">840 AZN</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td><i class="ph-fill ph-hamburger"></i> Burger House</td>
+                                        <td>156</td>
+                                        <td><span style="color:var(--green)" class="mono">720 AZN</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Son Fəaliyyətlər</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="log-item">
+                                <div class="log-dot green"></div>
+                                <div class="log-text">HR: <strong>Kamran Həsənov</strong> hesabı təsdiqləndi</div>
+                                <div class="log-time">09:14</div>
+                            </div>
+                            <div class="log-item">
+                                <div class="log-dot gold"></div>
+                                <div class="log-text">Comm: <strong>Tokyo Sushi</strong> partnyoru əlavə edildi</div>
+                                <div class="log-time">08:50</div>
+                            </div>
+                            <div class="log-item">
+                                <div class="log-dot blue"></div>
+                                <div class="log-text">Bildiriş göndərildi: <strong>1,284 istifadəçiyə</strong></div>
+                                <div class="log-time">Dünən</div>
+                            </div>
+                            <div class="log-item">
+                                <div class="log-dot red"></div>
+                                <div class="log-text">HR: <strong>Rəşad Quliyev</strong> hesabı deaktiv edildi</div>
+                                <div class="log-time">Dünən</div>
+                            </div>
+                            <div class="log-item">
+                                <div class="log-dot gold"></div>
+                                <div class="log-text">Comm: <strong>RAMAZAN20</strong> endirim kodu yaradıldı</div>
+                                <div class="log-time">2 gün əvvəl</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">İstifadəçi Statusları</div>
+                        </div>
+                        <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+                            <div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                    <span>Aktiv</span><span style="color:var(--green)" class="mono">1,284</span>
+                                </div>
+                                <div class="progress-wrap">
+                                    <div class="progress-fill green" style="width:78%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                    <span>Gözləyən</span><span style="color:var(--gold)" class="mono">4</span>
+                                </div>
+                                <div class="progress-wrap">
+                                    <div class="progress-fill" style="width:2%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                    <span>Deaktiv</span><span class="mono">86</span>
+                                </div>
+                                <div class="progress-wrap">
+                                    <div class="progress-fill blue" style="width:12%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                    <span>Rədd edilmiş</span><span style="color:var(--red)" class="mono">42</span>
+                                </div>
+                                <div class="progress-wrap">
+                                    <div class="progress-fill" style="width:6%;background:var(--red)"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PAGE: USERS (HR) ═══ -->
+            <div class="page" id="page-users">
+                <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-check-circle"></i></span>
+                        <div class="stat-val" style="color:var(--green)">1,284</div>
+                        <div class="stat-lbl">Aktiv</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-hourglass-high"></i></span>
+                        <div class="stat-val" style="color:var(--gold)">4</div>
+                        <div class="stat-lbl">Gözləyən</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-prohibit"></i></span>
+                        <div class="stat-val">86</div>
+                        <div class="stat-lbl">Deaktiv</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-bold ph-x"></i></span>
+                        <div class="stat-val" style="color:var(--red)">42</div>
+                        <div class="stat-lbl">Rədd edilmiş</div>
+                    </div>
+                </div>
+
+                <!-- Pending section -->
+                <div class="card" style="border-color:rgba(212,146,42,0.25)">
+                    <div class="card-header">
+                        <div class="card-title"><i class="ph-fill ph-hourglass-high"></i> Gözləyən Müraciətlər <span class="chip gold"
+                                style="margin-left:8px">4</span></div>
+                    </div>
+                    <div class="card-body-np">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>İstifadəçi</th>
+                                    <th>FIN</th>
+                                    <th>Nömrə</th>
+                                    <th>Müraciət tarixi</th>
+                                    <th>Əməliyyat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">N</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Nigar Məmmədova</div>
+                                                <div class="sub">OTP təsdiqlənib</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="mono chip gray">7AB3C1D</span></td>
+                                    <td class="mono">+994 55 234 11 22</td>
+                                    <td>10.03.2026</td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Approve</button><button class="btn btn-danger btn-sm"><i class="ph-bold ph-x"></i> Rədd</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">T</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Tural Hüseynov</div>
+                                                <div class="sub">OTP təsdiqlənib</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="mono chip gray">5CD8E2F</span></td>
+                                    <td class="mono">+994 70 345 22 33</td>
+                                    <td>10.03.2026</td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Approve</button><button class="btn btn-danger btn-sm"><i class="ph-bold ph-x"></i> Rədd</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">A</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Aynur Rəhimova</div>
+                                                <div class="sub">OTP təsdiqlənib</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="mono chip gray">3FG9H4I</span></td>
+                                    <td class="mono">+994 50 456 33 44</td>
+                                    <td>09.03.2026</td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Approve</button><button class="btn btn-danger btn-sm"><i class="ph-bold ph-x"></i> Rədd</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">E</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Elşən Nəsirov</div>
+                                                <div class="sub">OTP təsdiqlənib</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="mono chip gray">2JK5L6M</span></td>
+                                    <td class="mono">+994 77 567 44 55</td>
+                                    <td>09.03.2026</td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Approve</button><button class="btn btn-danger btn-sm"><i class="ph-bold ph-x"></i> Rədd</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- All users -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Bütün İstifadəçilər</div>
+                        <div style="display:flex;gap:8px;align-items:center">
+                            <div class="inp-wrap" style="width:200px"><span class="inp-icon"><i class="ph-bold ph-magnifying-glass"></i></span><input
+                                    class="inp inp-with-icon" placeholder="Ad, FIN, nömrə..."></div>
+                            <select class="select" style="width:130px">
+                                <option>Hamısı</option>
+                                <option>Aktiv</option>
+                                <option>Deaktiv</option>
+                                <option>Gözləyən</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body-np">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>İstifadəçi</th>
+                                    <th>FIN</th>
+                                    <th>Nömrə</th>
+                                    <th>Qeydiyyat</th>
+                                    <th>Status</th>
+                                    <th>Əməliyyat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">K</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Kamran Həsənov</div>
+                                                <div class="sub">Marketinq şöbəsi</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="mono">5AB4C2D</td>
+                                    <td class="mono">+994 50 234 56 78</td>
+                                    <td>Jan 2025</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-prohibit"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">S</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Sevinc Quliyeva</div>
+                                                <div class="sub">IT şöbəsi</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="mono">8MN1O2P</td>
+                                    <td class="mono">+994 55 876 54 32</td>
+                                    <td>Feb 2025</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-prohibit"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">R</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Rəşad Quliyev</div>
+                                                <div class="sub">Mühasibat</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="mono">4QR3S5T</td>
+                                    <td class="mono">+994 70 123 45 67</td>
+                                    <td>Mar 2025</td>
+                                    <td>
+                                        <div class="chip red">
+                                            <div class="chip-dot"></div>Deaktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Aktiv</button><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">F</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Fidan Həsənova</div>
+                                                <div class="sub">HR şöbəsi</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="mono">6UV7W8X</td>
+                                    <td class="mono">+994 50 999 88 77</td>
+                                    <td>Apr 2025</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-prohibit"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="avatar-sm">O</div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Orxan Babayev</div>
+                                                <div class="sub">Satış şöbəsi</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="mono">9YZ0A1B</td>
+                                    <td class="mono">+994 77 444 33 22</td>
+                                    <td>May 2025</td>
+                                    <td>
+                                        <div class="chip gray">
+                                            <div class="chip-dot"></div>Rədd edilmiş
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Approve</button><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PAGE: PARTNERS ═══ -->
+            <div class="page" id="page-partners">
+                <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-check-circle"></i></span>
+                        <div class="stat-val" style="color:var(--green)">14</div>
+                        <div class="stat-lbl">Aktiv Partnyor</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-bold ph-coins"></i></span>
+                        <div class="stat-val" style="color:var(--gold)">8,420</div>
+                        <div class="stat-lbl">Bu Ay Endirim (AZN)</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-chart-bar"></i></span>
+                        <div class="stat-val">1,179</div>
+                        <div class="stat-lbl">Bu Ay İstifadə</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Partnyorlar</div>
+                        <div style="display:flex;gap:8px">
+                            <div class="inp-wrap" style="width:180px"><span class="inp-icon"><i class="ph-bold ph-magnifying-glass"></i></span><input
+                                    class="inp inp-with-icon" placeholder="Axtar..."></div>
+                            <button class="btn btn-primary"><i class="ph-bold ph-plus"></i> Yeni Partnyor</button>
+                        </div>
+                    </div>
+                    <div class="card-body-np">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Partnyor</th>
+                                    <th>Kateqoriya</th>
+                                    <th>Endirim</th>
+                                    <th>Üsul</th>
+                                    <th>Bu Ay İst.</th>
+                                    <th>Status</th>
+                                    <th>Əməliyyat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="sb-icon" style="font-size:24px"><i class="ph-fill ph-pizza"></i></div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Firuze Restoran</div>
+                                                <div class="sub">Nizami küç.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="chip orange">Restoran</span></td>
+                                    <td><span
+                                            style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--gold)">12%</span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px"><span class="chip blue">QR</span><span
+                                                class="chip purple">Kod</span></div>
+                                    </td>
+                                    <td class="mono">342</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="sb-icon" style="font-size:24px"><i class="ph-fill ph-shopping-cart"></i></div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Bravo Market</div>
+                                                <div class="sub">28 May m.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="chip green">Market</span></td>
+                                    <td><span
+                                            style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--gold)">8%</span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px"><span class="chip blue">QR</span><span
+                                                class="chip purple">Kod</span></div>
+                                    </td>
+                                    <td class="mono">289</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="sb-icon" style="font-size:24px"><i class="ph-fill ph-coffee"></i></div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Coffee Time</div>
+                                                <div class="sub">Fountain Sq.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="chip gold">Kafe</span></td>
+                                    <td><span
+                                            style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--gold)">15%</span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px"><span class="chip purple">Kod</span></div>
+                                    </td>
+                                    <td class="mono">214</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="sb-icon" style="font-size:24px"><i class="ph-fill ph-bowl-food"></i></div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Tokyo Sushi</div>
+                                                <div class="sub">Neftçilər pr.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="chip orange">Restoran</span></td>
+                                    <td><span
+                                            style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--gold)">18%</span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px"><span class="chip blue">QR</span><span
+                                                class="chip purple">Kod</span></div>
+                                    </td>
+                                    <td class="mono">178</td>
+                                    <td>
+                                        <div class="chip green">
+                                            <div class="chip-dot"></div>Aktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-ghost btn-sm"><i class="ph-fill ph-pencil-simple"></i></button><button
+                                                class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="sb-icon" style="font-size:24px"><i class="ph-fill ph-pill"></i></div>
+                                            <div class="user-cell-info">
+                                                <div class="name">Sağlam Aptek</div>
+                                                <div class="sub">Əliağa Vahid</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="chip blue">Aptek</span></td>
+                                    <td><span
+                                            style="font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--gold)">5%</span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px"><span class="chip blue">QR</span></div>
+                                    </td>
+                                    <td class="mono">94</td>
+                                    <td>
+                                        <div class="chip red">
+                                            <div class="chip-dot"></div>Deaktiv
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="actions"><button class="btn btn-success btn-sm"><i class="ph-bold ph-check"></i>
+                                                Aktiv</button><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Add partner form -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="ph-bold ph-plus"></i> Yeni Partnyor Əlavə Et</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid-2">
+                            <div class="form-group"><label class="form-label">Partnyor Adı</label><input class="inp"
+                                    placeholder="məs. Firuze Restoran"></div>
+                            <div class="form-group"><label class="form-label">Kateqoriya</label><select class="select">
+                                    <option>Restoran</option>
+                                    <option>Market</option>
+                                    <option>Kafe</option>
+                                    <option>Aptek</option>
+                                    <option>Digər</option>
+                                </select></div>
+                            <div class="form-group"><label class="form-label">Endirim Faizi (%)</label><input
+                                    class="inp" placeholder="məs. 12" type="number"></div>
+                            <div class="form-group"><label class="form-label">Ünvan</label><input class="inp"
+                                    placeholder="məs. Nizami küç. 45"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Endirim Üsulu</label>
+                            <div style="display:flex;gap:10px;margin-top:8px">
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input
+                                        type="checkbox" checked> <span>QR Scan</span></label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input
+                                        type="checkbox" checked> <span>Endirim Kodu</span></label>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group"><label class="form-label">Gündəlik Limit (istifadəçi
+                                    başına)</label><input class="inp" placeholder="məs. 1" type="number"></div>
+                            <div class="form-group"><label class="form-label">Minimum Məbləğ (AZN)</label><input
+                                    class="inp" placeholder="məs. 10" type="number"></div>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px">
+                            <button class="btn btn-ghost">Ləğv Et</button>
+                            <button class="btn btn-primary"><i class="ph-bold ph-check"></i> Yadda Saxla</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PAGE: DISCOUNTS ═══ -->
+            <div class="page" id="page-discounts">
+                <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-gift"></i></span>
+                        <div class="stat-val" style="color:var(--gold)">28</div>
+                        <div class="stat-lbl">Aktiv Kod</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-chart-bar"></i></span>
+                        <div class="stat-val">3,420</div>
+                        <div class="stat-lbl">Bu Ay İstifadə</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-clock"></i></span>
+                        <div class="stat-val" style="color:var(--red)">3</div>
+                        <div class="stat-lbl">Müddəti Bitmək Üzrə</div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:0">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Endirim Kodları</div>
+                            <button class="btn btn-primary btn-sm"><i class="ph-bold ph-plus"></i> Yeni Kod</button>
+                        </div>
+                        <div class="card-body-np">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kod</th>
+                                        <th>Partnyor</th>
+                                        <th>İstifadə</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="mono chip gold">FIRUZE12</span></td>
+                                        <td>Firuze Restoran</td>
+                                        <td class="mono">342</td>
+                                        <td>
+                                            <div class="chip green">Aktiv</div>
+                                        </td>
+                                        <td><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="mono chip gold">BRAVO8</span></td>
+                                        <td>Bravo Market</td>
+                                        <td class="mono">289</td>
+                                        <td>
+                                            <div class="chip green">Aktiv</div>
+                                        </td>
+                                        <td><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="mono chip gold">COFFEE15</span></td>
+                                        <td>Coffee Time</td>
+                                        <td class="mono">214</td>
+                                        <td>
+                                            <div class="chip green">Aktiv</div>
+                                        </td>
+                                        <td><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="mono chip gold">RAMAZAN20</span></td>
+                                        <td>Bütün Partnyorlar</td>
+                                        <td class="mono">890</td>
+                                        <td>
+                                            <div class="chip orange">Vaxtlı</div>
+                                        </td>
+                                        <td><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="mono chip gray">SUMMER10</span></td>
+                                        <td>Bütün Partnyorlar</td>
+                                        <td class="mono">1,240</td>
+                                        <td>
+                                            <div class="chip gray">Bitmiş</div>
+                                        </td>
+                                        <td><button class="btn btn-danger btn-sm"><i class="ph-fill ph-trash"></i></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Yeni Endirim Kodu Yarat</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">Kod Adı</label><input class="inp"
+                                    placeholder="məs. RAMAZAN20"
+                                    style="font-family:'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase">
+                            </div>
+                            <div class="form-group"><label class="form-label">Partnyor</label><select class="select">
+                                    <option>Bütün Partnyorlar</option>
+                                    <option>Firuze Restoran</option>
+                                    <option>Bravo Market</option>
+                                    <option>Coffee Time</option>
+                                </select></div>
+                            <div class="grid-2">
+                                <div class="form-group"><label class="form-label">Endirim (%)</label><input class="inp"
+                                        type="number" placeholder="20"></div>
+                                <div class="form-group"><label class="form-label">Hər user üçün limit</label><input
+                                        class="inp" type="number" placeholder="1"></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="form-group"><label class="form-label">Başlanğıc tarixi</label><input
+                                        class="inp" type="date"></div>
+                                <div class="form-group"><label class="form-label">Bitmə tarixi</label><input class="inp"
+                                        type="date"></div>
+                            </div>
+                            <button class="btn btn-primary" style="width:100%"><i class="ph-bold ph-check"></i> Kod Yarat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PAGE: NOTIFICATIONS ═══ -->
+            <div class="page" id="page-notifications">
+                <div class="grid-2">
+                    <div>
+                        <div class="card" style="margin-bottom:20px">
+                            <div class="card-header">
+                                <div class="card-title">Yeni Bildiriş / Xəbər</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group"><label class="form-label">Başlıq</label><input class="inp"
+                                        placeholder="məs. Yeni Partnyor: Tokyo Sushi"
+                                        value="<i class="ph-fill ph-confetti"></i> Yeni Partnyor: Tokyo Sushi"></div>
+                                <div class="form-group"><label class="form-label">Mətn</label><textarea class="textarea"
+                                        placeholder="Bildiriş məzmunu...">Tokyo Sushi AYNA Loyalty-ə qoşuldu! İlk həftə xüsusi 18% endirim imkanından yararlanın.</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Hədəf Kütlə</label>
+                                    <select class="select">
+                                        <option>Bütün aktiv istifadəçilər (1,284)</option>
+                                        <option>Yalnız yeni üzvlər (son 30 gün)</option>
+                                        <option>Xüsusi istifadəçilər</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Göndərmə üsulu</label>
+                                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input
+                                                type="checkbox" checked> <span><i class="ph-fill ph-device-mobile"></i> Push Notification (App
+                                                daxili)</span></label>
+                                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input
+                                                type="checkbox"> <span><i class="ph-fill ph-envelope"></i> E-mail</span></label>
+                                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input
+                                                type="checkbox"> <span><i class="ph-fill ph-device-mobile"></i> SMS</span></label>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:10px;margin-top:8px">
+                                    <button class="btn btn-ghost"><i class="ph-fill ph-calendar-blank"></i> Planlaşdır</button>
+                                    <button class="btn btn-primary" style="flex:1"><i class="ph-fill ph-megaphone"></i> İndi Göndər</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <div class="card-title">Önizləmə</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="notif-preview">
+                                    <div style="display:flex;align-items:flex-start;gap:10px">
+                                        <div
+                                            style="width:36px;height:36px;border-radius:10px;background:var(--gold-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">
+                                            <i class="ph-fill ph-confetti"></i></div>
+                                        <div>
+                                            <div style="font-size:13px;font-weight:700;margin-bottom:4px">Yeni Partnyor:
+                                                Tokyo Sushi</div>
+                                            <div style="font-size:11px;line-height:1.5;color:var(--d-dim2)">Tokyo Sushi
+                                                AYNA Loyalty-ə qoşuldu! İlk həftə xüsusi 18% endirim imkanından
+                                                yararlanın.</div>
+                                            <div style="font-size:10px;color:var(--d-dim);margin-top:6px">İndi • AYNA
+                                                Loyalty</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="text-align:center;margin-top:12px">
+                                    <div style="font-size:11px;color:var(--d-dim2)">Göndəriləcək: <strong>1,284</strong>
+                                        istifadəçiyə</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Göndərilmiş Bildirişlər</div>
+                            </div>
+                            <div class="card-body" style="padding:0">
+                                <div class="log-item" style="padding:12px 16px">
+                                    <div class="log-dot gold"></div>
+                                    <div class="log-text"><strong>Yeni Partnyor: Tokyo Sushi</strong><br><span
+                                            style="font-size:11px">1,284 istifadəçi</span></div>
+                                    <div class="log-time">Bu gün</div>
+                                </div>
+                                <div class="log-item" style="padding:12px 16px">
+                                    <div class="log-dot blue"></div>
+                                    <div class="log-text"><strong>Ramazan Xüsusi Endirimi</strong><br><span
+                                            style="font-size:11px">1,248 istifadəçi</span></div>
+                                    <div class="log-time">08 Mar</div>
+                                </div>
+                                <div class="log-item" style="padding:12px 16px">
+                                    <div class="log-dot green"></div>
+                                    <div class="log-text"><strong>Coffee Time — 15% Endirim</strong><br><span
+                                            style="font-size:11px">1,210 istifadəçi</span></div>
+                                    <div class="log-time">06 Mar</div>
+                                </div>
+                                <div class="log-item" style="padding:12px 16px;border:none">
+                                    <div class="log-dot gold"></div>
+                                    <div class="log-text"><strong>Fevral Sürprizləri</strong><br><span
+                                            style="font-size:11px">1,180 istifadəçi</span></div>
+                                    <div class="log-time">01 Mar</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PAGE: REPORTS ═══ -->
+            <div class="page" id="page-reports">
+                <div class="stats-row">
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-bold ph-coins"></i></span>
+                        <div class="stat-val" style="color:var(--green)">8,420</div>
+                        <div class="stat-lbl">Bu Ay Endirim (AZN)</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +18%</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-bold ph-arrows-clockwise"></i></span>
+                        <div class="stat-val" style="color:var(--blue)">1,179</div>
+                        <div class="stat-lbl">Bu Ay Əməliyyat</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +9%</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-user"></i></span>
+                        <div class="stat-val" style="color:var(--gold)">38</div>
+                        <div class="stat-lbl">Yeni İstifadəçi</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +5%</div>
+                    </div>
+                    <div class="stat-card"><span class="stat-icon"><i class="ph-fill ph-trophy"></i></span>
+                        <div class="stat-val" style="color:var(--purple)">6.50</div>
+                        <div class="stat-lbl">Orta Endirim (AZN)</div>
+                        <div class="stat-change up"><i class="ph-bold ph-arrow-up"></i> +0.4</div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Aylıq Əməliyyat Sayı</div>
+                            <div style="display:flex;gap:8px">
+                                <div class="chip green" style="cursor:pointer">Endirim</div>
+                                <div class="chip blue" style="cursor:pointer">User</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap">
+                                <div class="chart-area" style="height:140px">
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar green" style="height:60px"></div>
+                                        <div class="chart-bar-lbl">Eyl</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar green" style="height:80px"></div>
+                                        <div class="chart-bar-lbl">Okt</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar green" style="height:55px"></div>
+                                        <div class="chart-bar-lbl">Noy</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar green" style="height:95px"></div>
+                                        <div class="chart-bar-lbl">Dek</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar green" style="height:110px"></div>
+                                        <div class="chart-bar-lbl">Yan</div>
+                                    </div>
+                                    <div class="chart-bar-col">
+                                        <div class="chart-bar green hi" style="height:140px"></div>
+                                        <div class="chart-bar-lbl" style="color:var(--green)">Mar</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Partnyor Paylanması</div>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:flex;flex-direction:column;gap:12px">
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span><i class="ph-fill ph-pizza"></i>
+                                            Firuze Restoran</span><span class="mono">342 (29%)</span></div>
+                                    <div class="progress-wrap">
+                                        <div class="progress-fill" style="width:29%;background:var(--orange)"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span><i class="ph-fill ph-shopping-cart"></i>
+                                            Bravo Market</span><span class="mono">289 (24%)</span></div>
+                                    <div class="progress-wrap">
+                                        <div class="progress-fill green" style="width:24%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span><i class="ph-fill ph-coffee"></i>
+                                            Coffee Time</span><span class="mono">214 (18%)</span></div>
+                                    <div class="progress-wrap">
+                                        <div class="progress-fill" style="width:18%;background:var(--gold)"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span><i class="ph-fill ph-bowl-food"></i>
+                                            Tokyo Sushi</span><span class="mono">178 (15%)</span></div>
+                                    <div class="progress-wrap">
+                                        <div class="progress-fill blue" style="width:15%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span><i class="ph-fill ph-circle"></i>
+                                            Digərləri</span><span class="mono">156 (14%)</span></div>
+                                    <div class="progress-wrap">
+                                        <div class="progress-fill" style="width:14%;background:var(--purple)"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Əməliyyat Loqu</div>
+                        <div style="display:flex;gap:8px">
+                            <input class="inp" type="date" style="width:140px">
+                            <input class="inp" type="date" style="width:140px">
+                            <button class="btn btn-ghost"><i class="ph-fill ph-download-simple"></i> Excel Export</button>
+                        </div>
+                    </div>
+                    <div class="card-body-np">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tarix</th>
+                                    <th>İstifadəçi</th>
+                                    <th>Partnyor</th>
+                                    <th>Məbləğ</th>
+                                    <th>Endirim</th>
+                                    <th>Qənaət</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="mono">10.03 13:24</td>
+                                    <td>Kamran H.</td>
+                                    <td><i class="ph-fill ph-pizza"></i> Firuze</td>
+                                    <td class="mono">50.00 AZN</td>
+                                    <td><span class="chip gold">12%</span></td>
+                                    <td class="mono" style="color:var(--green)">6.00 AZN</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">10.03 11:05</td>
+                                    <td>Sevinc Q.</td>
+                                    <td><i class="ph-fill ph-shopping-cart"></i> Bravo</td>
+                                    <td class="mono">40.00 AZN</td>
+                                    <td><span class="chip gold">8%</span></td>
+                                    <td class="mono" style="color:var(--green)">3.20 AZN</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">10.03 09:44</td>
+                                    <td>Fidan H.</td>
+                                    <td><i class="ph-fill ph-coffee"></i> Coffee</td>
+                                    <td class="mono">10.00 AZN</td>
+                                    <td><span class="chip gold">15%</span></td>
+                                    <td class="mono" style="color:var(--green)">1.50 AZN</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">09.03 18:30</td>
+                                    <td>Kamran H.</td>
+                                    <td><i class="ph-fill ph-shopping-cart"></i> Bravo</td>
+                                    <td class="mono">105.00 AZN</td>
+                                    <td><span class="chip gold">8%</span></td>
+                                    <td class="mono" style="color:var(--green)">8.40 AZN</td>
+                                </tr>
+                                <tr>
+                                    <td class="mono">09.03 14:12</td>
+                                    <td>Orxan B.</td>
+                                    <td><i class="ph-fill ph-bowl-food"></i> Tokyo</td>
+                                    <td class="mono">80.00 AZN</td>
+                                    <td><span class="chip gold">18%</span></td>
+                                    <td class="mono" style="color:var(--green)">14.40 AZN</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PAGE: SETTINGS ═══ -->
+            <div class="page" id="page-settings">
+                <div class="grid-2">
+                    <div>
+                        <div class="card" style="margin-bottom:20px">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ph-fill ph-gear"></i> Sistem Ayarları</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Kart Müddəti (dəqiqə)</div>
+                                        <div class="toggle-sub">Endirim kartının aktiv qalma müddəti</div>
+                                    </div>
+                                    <input class="inp" type="number" value="15" style="width:80px;text-align:center">
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Gündəlik Limit (istifadəçi başına)</div>
+                                        <div class="toggle-sub">Hər istifadəçi gündə neçə dəfə istifadə edə bilər</div>
+                                    </div>
+                                    <input class="inp" type="number" value="1" style="width:80px;text-align:center">
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">OTP Müddəti (saniyə)</div>
+                                        <div class="toggle-sub">SMS OTP kodunun etibarlılıq müddəti</div>
+                                    </div>
+                                    <input class="inp" type="number" value="120" style="width:80px;text-align:center">
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Minimum Ödəniş (AZN)</div>
+                                        <div class="toggle-sub">Endirimin tətbiq olunması üçün minimum məbləğ</div>
+                                    </div>
+                                    <input class="inp" type="number" value="5" style="width:80px;text-align:center">
+                                </div>
+                                <div style="margin-top:16px;display:flex;justify-content:flex-end">
+                                    <button class="btn btn-primary"><i class="ph-bold ph-check"></i> Yadda Saxla</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ph-fill ph-bell"></i> Bildiriş Ayarları</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Push Notification</div>
+                                        <div class="toggle-sub">App daxili bildirişlər</div>
+                                    </div>
+                                    <div class="toggle on"
+                                        onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">HR Gözləmə Bildirişi</div>
+                                        <div class="toggle-sub">Yeni müraciət gəldikdə HR-a e-mail</div>
+                                    </div>
+                                    <div class="toggle on"
+                                        onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Günlük Hesabat E-mail</div>
+                                        <div class="toggle-sub">Hər gün əməliyyat xülasəsi</div>
+                                    </div>
+                                    <div class="toggle off"
+                                        onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Fraud Xəbərdarlığı</div>
+                                        <div class="toggle-sub">Şübhəli əməliyyatlarda bildiriş</div>
+                                    </div>
+                                    <div class="toggle on"
+                                        onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card" style="margin-bottom:20px">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ph-fill ph-user"></i> Admin İstifadəçiləri</div>
+                            </div>
+                            <div class="card-body-np">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Ad</th>
+                                            <th>Rol</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="avatar-sm">L</div>
+                                                    <div class="user-cell-info">
+                                                        <div class="name">Leyla Əliyeva</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><span class="chip blue">HR + Comm</span></td>
+                                            <td>
+                                                <div class="chip green">Aktiv</div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="avatar-sm">M</div>
+                                                    <div class="user-cell-info">
+                                                        <div class="name">Murad Kərimov</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><span class="chip gold">Comm</span></td>
+                                            <td>
+                                                <div class="chip green">Aktiv</div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="avatar-sm">Z</div>
+                                                    <div class="user-cell-info">
+                                                        <div class="name">Zəhra Musayeva</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><span class="chip blue">HR</span></td>
+                                            <td>
+                                                <div class="chip green">Aktiv</div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div style="padding:14px"><button class="btn btn-ghost" style="width:100%"><i class="ph-bold ph-plus"></i> Admin Əlavə
+                                        Et</button></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"><i class="ph-fill ph-shield-check"></i> Təhlükəsizlik</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">İki Faktorlu Doğrulama</div>
+                                        <div class="toggle-sub">Admin girişi üçün OTP tələb et</div>
+                                    </div>
+                                    <div class="toggle on"></div>
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">IP Məhdudiyyəti</div>
+                                        <div class="toggle-sub">Yalnız şirkət şəbəkəsindən giriş</div>
+                                    </div>
+                                    <div class="toggle off"
+                                        onclick="this.classList.toggle('on');this.classList.toggle('off')"></div>
+                                </div>
+                                <div class="setting-row">
+                                    <div>
+                                        <div class="toggle-label">Sessiya Müddəti</div>
+                                        <div class="toggle-sub">Aktiv olmayan sessiya timeout</div>
+                                    </div>
+                                    <input class="inp" type="number" value="30" style="width:80px;text-align:center">
+                                </div>
+                                <div style="margin-top:16px">
+                                    <button class="btn btn-danger" style="width:100%"><i class="ph-fill ph-key"></i> Şifrəni Dəyiş</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+
+    <script>
+        const pageMeta = {
+            dashboard: { title: 'Dashboard', sub: 'AYNA Loyalty sisteminin ümumi görünüşü' },
+            users: { title: 'İstifadəçilər', sub: 'HR departamenti — istifadəçi idarəetməsi' },
+            partners: { title: 'Partnyorlar', sub: 'Communication — partnyor idarəetməsi' },
+            discounts: { title: 'Endirim Kodları', sub: 'Communication — kod yaratma və idarəetmə' },
+            notifications: { title: 'Xəbər / Bildiriş', sub: 'Communication — bildiriş göndər' },
+            reports: { title: 'Hesabatlar', sub: 'Analitika — əməliyyat statistikası' },
+            settings: { title: 'Ayarlar', sub: 'Sistem konfiqurasiyası' },
+        };
+
+        function goPage(name, el) {
+            document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.getElementById('page-title').textContent = pageMeta[name].title;
+            document.getElementById('page-sub').textContent = pageMeta[name].sub;
+        }
+
+        function setTheme(t, btn) {
+            document.body.className = t;
+            document.querySelectorAll('.tt-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
